@@ -260,7 +260,7 @@ const flagSummary = (item) => {
             </div>
             <div class="form-field">
               <label>Flag</label>
-              <el-switch v-model="form.flagRequired" disabled active-text="passed / warning" />
+              <el-switch v-model="form.flagRequired"  />
             </div>
             <template v-if="form.flagRequired">
               <div class="form-field">

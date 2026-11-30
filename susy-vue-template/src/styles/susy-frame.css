@@ -172,3 +172,29 @@ body > .v-3 {
     box-shadow: 0 var(--susy-container-pad, 10px) 0 0 var(--color-theme-container, #f5f5f5);
   }
 }
+
+/* MToast 通过 Teleport 挂到 body 下，自带 z-50 会被固定顶栏（z-index 1030）盖住；
+   抬高到顶栏之上，并把顶部位置让出顶栏实际高度，避免压在 logo 和导航上 */
+.m-toast__container {
+  z-index: 1040;
+}
+
+.m-toast__container.top-4 {
+  top: calc(var(--susy-header-h, 54px) + 16px);
+}
+
+/* SuSy 用 :focus-visible { outline: 2px ... !important } 给全站焦点加内描边，
+   设计系统的输入框本身已有边框，聚焦时会叠成双层框。
+   内容区内取消输入框内描边，改由字段容器边框表示焦点。
+   必须写进 susy 层：!important 声明在层内优先于无层声明，否则盖不住 */
+@layer susy {
+  .v-3 input:focus-visible,
+  .v-3 textarea:focus-visible {
+    outline: none !important;
+  }
+}
+
+.v-3 .m-common-field__input:focus-within {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 1px var(--color-border-focus);
+}

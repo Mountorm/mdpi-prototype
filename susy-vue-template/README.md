@@ -81,6 +81,7 @@ SuSy 的这四个文件是完整的旧框架样式，里面有 200 多个与设�
 1. **级联层**：`public/build/susy.css` 先声明层级顺序 `properties < base < susy < theme < components < utilities`，再把四个文件 import 到 `susy` 层。外框样式因此高于 reset、低于设计系统的 token 和工具类。
 2. **内容区标记**：SuSy 的 CSS 自带 `:not(.v-3)` 守卫，内容区容器加 `v-3` 类后，旧框架的元素样式不会作用到组件上。
 3. **弹层标记**：对话框、滑块提示等被设计系统挂到 `body` 下，不在 `v-3` 子树里。`src/main.js` 用 MutationObserver 给这些挂载点补 `v-3`。
+4. **焦点样式**：SuSy 用 `:focus-visible { outline: 2px ... !important }` 给全站加内描边，而且写在 `susy` 层里。要覆盖它，规则也必须写进 `@layer susy`（`!important` 在层内优先于无层声明），否则设计系统的输入框会同时出现自己的边框和这条内描边，看起来是双层框。
 
 调整外框时要保留这三层，否则会再次出现"组件样式全变"的问题。
 
