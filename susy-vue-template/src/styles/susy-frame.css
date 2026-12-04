@@ -39,6 +39,54 @@ body > .v-3 {
   transition: width 0.2s ease;
 }
 
+/* 拖动调整宽度：收起态仍沿用原系统的 60px，这里只作用于展开态 */
+#susy-prototype-app #left-menu-main-container:not(.left-menu-collapsed) {
+  width: var(--susy-sidebar-width, 15.875rem);
+}
+
+/* 拖动过程中关掉宽度过渡，避免指针和边缘不同步 */
+#left-menu-main-container.susy-sidebar-resizing {
+  transition: none;
+}
+
+/* 分隔条覆盖在侧栏右缘：10px 命中区，中间显示一条短竖条作为可拖拽提示 */
+.susy-sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 5;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.susy-sidebar-resizer::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--color-border-default);
+  opacity: 0.7;
+  transform: translateY(-50%);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.susy-sidebar-resizer:hover::before,
+.susy-sidebar-resizer:focus-visible::before,
+.susy-sidebar-resizing .susy-sidebar-resizer::before {
+  background: var(--color-border-brand);
+  opacity: 1;
+}
+
+body.susy-sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 /* 收起状态下图标居中、可点击 */
 #left-menu-main-container.left-menu-collapsed .menu-container {
   display: flex;
