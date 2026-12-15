@@ -35,7 +35,8 @@ body > .v-3 {
    保留静态状态下的这段间距，滚动吸附时不会突然贴到顶栏上 */
 #susy-prototype-app #left-menu-main-container {
   top: var(--susy-sidebar-top, calc(4rem + 10px));
-  max-height: calc(100vh - var(--susy-sidebar-top, calc(4rem + 10px)));
+  /* footer 进入视口时让出它的高度，避免侧栏被容器底边顶上、顶部菜单项被裁掉 */
+  max-height: calc(100vh - var(--susy-sidebar-top, calc(4rem + 10px)) - var(--susy-footer-overlap, 0px));
   transition: width 0.2s ease;
 }
 

@@ -71,6 +71,9 @@ function onResizeKey(event) {
 // 固定写 4rem 会让侧栏顶部钻到顶栏下面
 let headerEl = null
 let headerObserver = null
+let footerEl = null
+let footerObserver = null
+let overlapTicking = false
 
 function syncHeaderHeight() {
   if (!headerEl) return
@@ -83,6 +86,23 @@ function syncHeaderHeight() {
   style.setProperty('--susy-header-h', `${headerH}px`)
   style.setProperty('--susy-container-pad', `${containerPad}px`)
   style.setProperty('--susy-sidebar-top', `${headerH + containerPad}px`)
+}
+
+// 滚动到底部时 footer 会进入视口；侧栏贴在视口里，需要同步让出 footer 占的高度，
+// 否则侧栏会被容器底边顶上去，顶部菜单项跑到可视区域外
+function syncFooterOverlap() {
+  if (!footerEl) return
+  const overlap = Math.max(0, Math.round(window.innerHeight - footerEl.getBoundingClientRect().top))
+  document.documentElement.style.setProperty('--susy-footer-overlap', `${overlap}px`)
+}
+
+function onWindowScroll() {
+  if (overlapTicking) return
+  overlapTicking = true
+  requestAnimationFrame(() => {
+    syncFooterOverlap()
+    overlapTicking = false
+  })
 }
 
 onMounted(() => {
@@ -102,10 +122,24 @@ onMounted(() => {
     headerObserver = new ResizeObserver(syncHeaderHeight)
     headerObserver.observe(headerEl)
   }
+
+  footerEl = document.querySelector('#susy-prototype-app #footer')
+  if (footerEl) {
+    syncFooterOverlap()
+    window.addEventListener('scroll', onWindowScroll, { passive: true })
+    window.addEventListener('resize', syncFooterOverlap, { passive: true })
+    footerObserver = new ResizeObserver(syncFooterOverlap)
+    footerObserver.observe(footerEl)
+    const contentEl = document.querySelector('.susy-ds-content')
+    if (contentEl) footerObserver.observe(contentEl)
+  }
 })
 
 onBeforeUnmount(() => {
   headerObserver?.disconnect()
+  footerObserver?.disconnect()
+  window.removeEventListener('scroll', onWindowScroll)
+  window.removeEventListener('resize', syncFooterOverlap)
   window.removeEventListener('pointermove', onResizeMove)
   window.removeEventListener('pointerup', stopResize)
   window.removeEventListener('pointercancel', stopResize)
