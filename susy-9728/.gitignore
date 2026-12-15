@@ -1,0 +1,15 @@
+node_modules
+# dist 需要提交：@mdpi-ui/design-system 只在内网 registry，Cloudflare 构建机无法安装依赖
+dist-ssr
+*.local
+.vite
+.env
+.env.*
+!.env.example
+
+# 内网 registry 凭据，不要提交
+.npmrc
+
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
