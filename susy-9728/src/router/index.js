@@ -15,6 +15,7 @@ const routes = [
     component: () => import('@/views/DesignSystemView.vue'),
     meta: { title: 'Components' },
   },
+  { path: '/activity-concepts', redirect: '/' },
   // 旧的分类路由统一收进组件页，保留跳转避免历史链接失效
   ...categoryKeys.map((key) => ({ path: `/${key}`, redirect: '/components' })),
   { path: '/overview', redirect: '/components' },

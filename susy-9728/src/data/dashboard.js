@@ -20,6 +20,8 @@ export const ROLES = {
   // 真实系统没有全局 topic_editor 角色，身份记在 MultidisciplinaryTopicBoardRel 上，
   // 原型用一个角色位表达「至少管理一个 Topic」
   topic_editor: { label: 'Topic Editor' },
+  subject_editor: { label: 'Subject Editor' },
+  english_editor: { label: 'English Editor' },
 }
 
 // 待办队列的角色筛选只列这三类编辑角色，管理类角色没有待办动作
@@ -48,6 +50,9 @@ export const CURRENT_USER_ROLES = [
   'section_editor_in_chief',
   'guest_editor',
   'topic_editor',
+  // 证书演示补齐资格，让 Subject Editor 和 English Editor 的入口也能一次看全
+  'subject_editor',
+  'english_editor',
 ]
 
 // key 采用「主体类型.动作」，SI 与 Topic 都有 first_approval，靠前缀区分。
@@ -253,64 +258,145 @@ export const ACTIVITY_RANGES = [
   { label: 'All time', value: 'all' },
 ]
 
-// Activity 数据按身份组织（仅用于控制显隐，界面平铺成卡片），名称沿用 SuSy 现有菜单和页面的叫法：
+// Activity 数据按业务分三栏展示；名称沿用 SuSy 现有菜单和页面的叫法：
 // Submitted Manuscripts、Published、Reviews、Decisions、First/Final Decision、
 // Oversee Special Issue/Topics、First Approval、Ethics Issue、Journal Award Committee、
 // Journal Awards、Travel Grant。
 // 每个指标给 month / year / all 三个时间维度的示例值；真实系统里哪些指标能按时间切，
 // 以及取数口径，见 docs/activity-data-sources.md。
-// roles 为空表示不按身份隐藏；分组只控制身份显隐，Activity 渲染时平铺成指标卡片。
-export const ACTIVITY_GROUPS = [
+// 每项的 roles 为空表示不按身份隐藏；整栏没有可见指标时不渲染。
+export const ACTIVITY_COLUMNS = [
   {
-    id: 'author',
-    title: 'Author',
-    roles: ['author'],
+    id: 'author-reviewer',
+    title: 'Author & Reviewer',
     items: [
-      { label: 'Manuscripts submitted', values: { month: 2, year: 9, all: 41 }, url: '#submitted-manuscripts' },
-      { label: 'Published', values: { month: 1, year: 5, all: 23 }, url: '#published-manuscripts' },
-    ],
-  },
-  {
-    id: 'reviewer',
-    title: 'Reviewer',
-    roles: ['reviewer'],
-    items: [
-      { label: 'Reviews', values: { month: 3, year: 26, all: 154 }, url: '#reviews' },
-    ],
-  },
-  {
-    id: 'guest-editor',
-    title: 'Guest Editor',
-    roles: ['guest_editor'],
-    items: [
-      { label: 'Guest-edited Special Issues', values: { month: 1, year: 2, all: 3 }, url: '#guest-editor-special-issues' },
-      { label: 'Guest-edited Topics', values: { month: 0, year: 1, all: 1 }, url: '#guest-editor-topics' },
+      {
+        roles: ['author'],
+        label: 'Manuscripts submitted',
+        values: { month: 2, year: 9, all: 41 },
+        trend: [1, 1, 2, 1, 2, 2],
+        url: '#submitted-manuscripts',
+      },
+      {
+        roles: ['author'],
+        label: 'Published',
+        values: { month: 1, year: 5, all: 23 },
+        trend: [0, 1, 1, 1, 1, 1],
+        url: '#published-manuscripts',
+      },
+      {
+        roles: ['reviewer'],
+        label: 'Reviews',
+        values: { month: 3, year: 26, all: 154 },
+        trend: [3, 2, 4, 3, 5, 3],
+        url: '#reviews',
+      },
+      {
+        roles: [],
+        label: 'Journal Awards received',
+        values: { month: 0, year: 0, all: 1 },
+        trend: [0, 0, 0, 0, 0, 0],
+        url: '#journal-awards',
+      },
     ],
   },
   {
     id: 'academic-editor',
     title: 'Academic Editor',
-    roles: ['academic_editor'],
     items: [
-      { label: 'Decisions', values: { month: 2, year: 12, all: 68 }, url: '#decisions' },
-      { label: 'First Decision', values: { month: 1, year: 8, all: 45 }, url: '#first-decision' },
-      { label: 'Final Decision', values: { month: 1, year: 4, all: 23 }, url: '#final-decision' },
-      { label: 'Ethics Issues handled', values: { month: 0, year: 1, all: 4 }, url: '#ethics-issues' },
-      { label: 'Oversee Special Issues', values: { month: 1, year: 3, all: 6 }, url: '#oversee-special-issues' },
-      { label: 'Oversee Topics', values: { month: 0, year: 1, all: 3 }, url: '#oversee-topics' },
-      { label: 'Special Issue First Approvals', values: { month: 1, year: 4, all: 9 }, url: '#si-first-approvals' },
-      { label: 'Topic First Approvals', values: { month: 0, year: 2, all: 4 }, url: '#topic-first-approvals' },
+      {
+        roles: ['academic_editor'],
+        label: 'Decisions',
+        values: { month: 2, year: 12, all: 68 },
+        trend: [1, 2, 1, 2, 2, 2],
+        url: '#decisions',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'First Decision',
+        values: { month: 1, year: 8, all: 45 },
+        trend: [1, 1, 1, 1, 2, 1],
+        url: '#first-decision',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Final Decision',
+        values: { month: 1, year: 4, all: 23 },
+        trend: [0, 1, 0, 1, 1, 1],
+        url: '#final-decision',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Ethics Issues handled',
+        values: { month: 0, year: 1, all: 4 },
+        trend: [0, 0, 0, 1, 0, 0],
+        url: '#ethics-issues',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Oversee Special Issues',
+        values: { month: 1, year: 3, all: 6 },
+        trend: [0, 0, 1, 0, 1, 1],
+        url: '#oversee-special-issues',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Oversee Topics',
+        values: { month: 0, year: 1, all: 3 },
+        trend: [0, 0, 1, 0, 0, 0],
+        url: '#oversee-topics',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Special Issue First Approvals',
+        values: { month: 1, year: 4, all: 9 },
+        trend: [0, 1, 0, 1, 1, 1],
+        url: '#si-first-approvals',
+      },
+      {
+        roles: ['academic_editor'],
+        label: 'Topic First Approvals',
+        values: { month: 0, year: 2, all: 4 },
+        trend: [0, 0, 1, 0, 1, 0],
+        url: '#topic-first-approvals',
+      },
+      {
+        roles: [],
+        label: 'Journal Award Committees',
+        values: { month: 0, year: 1, all: 2 },
+        trend: [0, 0, 0, 1, 0, 0],
+        url: '#award-committees',
+      },
+      // Travel Grant 是金额，按财务年度取，按月没有意义；写法直接带千分位，避免和计数混排；趋势图按年度展示
+      {
+        roles: [],
+        label: 'Travel Grant (CHF)',
+        values: { month: 0, year: '1,800', all: '1,800' },
+        trend: [0, 0, 0, 0, 1800],
+        trendUnit: 'year',
+        trendType: 'bar',
+        url: '#travel-grant',
+      },
     ],
   },
   {
-    id: 'awards',
-    title: 'Awards & Grants',
-    roles: [],
+    id: 'guest-topic-editor',
+    title: 'Guest Editor & Topic Editor',
     items: [
-      { label: 'Journal Award Committees', values: { month: 0, year: 1, all: 2 }, url: '#award-committees' },
-      { label: 'Journal Awards received', values: { month: 0, year: 0, all: 1 }, url: '#journal-awards' },
-      // Travel Grant 是金额，按财务年度取，按月没有意义；写法直接带千分位，避免和计数混排
-      { label: 'Travel Grant (CHF)', values: { month: 0, year: '1,800', all: '1,800' }, url: '#travel-grant' },
+      {
+        roles: ['guest_editor'],
+        label: 'Guest-edited Special Issues',
+        values: { month: 1, year: 2, all: 3 },
+        trend: [0, 0, 0, 0, 1, 1],
+        url: '#guest-editor-special-issues',
+      },
+      {
+        roles: ['guest_editor', 'topic_editor'],
+        label: 'Guest-edited Topics',
+        values: { month: 0, year: 1, all: 1 },
+        trend: [0, 0, 0, 1, 0, 0],
+        url: '#guest-editor-topics',
+      },
     ],
   },
 ]
@@ -319,7 +405,6 @@ export const ACTIVITY_GROUPS = [
 // Pending = invited + accepted + second review，并排除稿件已拒稿/发表/撤稿的记录；
 // Finished = 已提交审稿意见；Declined = 已拒绝邀请。
 // Pending 由队列里的 Reviewer 任务算出，和队列同源；Finished 与 Activity 的 Reviews 全时一致。
-// 审稿模块不列明细：一条审稿记录要么在队列里待办、要么已结束，列表会和队列重复。
 export const REVIEW_OVERVIEW = [
   {
     id: 'pending',
@@ -330,12 +415,82 @@ export const REVIEW_OVERVIEW = [
   { id: 'declined', label: 'Declined', value: 6 },
 ]
 
+// 近期已完成的审稿：展示最近审过的稿件及其后续状态，
+// 包括审后最终发表的稿件，以及审稿意见已交、稿件仍在处理中的条目；
+// 与队列里的待办审稿邀请 / 进行中审稿不重复。
+export const recentReviews = [
+  {
+    id: 'review-1',
+    manuscriptId: 'animals-2610',
+    title: 'Acoustic Monitoring of Pollinator Activity in Urban Gardens',
+    journal: 'Animals',
+    logo: '/assets/journals/animals.png',
+    status: 'Published',
+    statusState: 'success',
+  },
+  {
+    id: 'review-2',
+    manuscriptId: 'sensors-2548',
+    title: 'Graph Learning for Anomaly Detection in Industrial IoT',
+    journal: 'Sensors',
+    logo: '/assets/journals/sensors.png',
+    status: 'Published',
+    statusState: 'success',
+  },
+  {
+    id: 'review-3',
+    manuscriptId: 'electronics-3287',
+    title: 'Thermal Comfort Modelling in Retrofitted Heritage Buildings',
+    journal: 'Electronics',
+    logo: '/assets/journals/electronics.png',
+    status: 'Under review',
+    statusState: 'info',
+  },
+]
+
 // 右栏管理入口：一块只对持有对应角色的用户出现。
 // 期刊管理对应 /external-editor/journal/{name_system}，数字就是页面顶部的五个状态 tab，
 // 只统计已提交及之后的稿件，与作者端 My submissions 的口径不同。
 // 一个账号可以同时管理多本期刊（编委角色按期刊分别授予），所以模块内提供期刊切换。
 // 不带 Section 维度：栏目主编打开同一本期刊看到的是整刊，系统里也没有独立的栏目后台。
 // 这里的数字是期刊工作量概览，和待办队列的口径不同（队列只放需要本人动作的条目）
+// 编委群体只做外链入口，不在 SuSy 里维护名单，也不显示人数：
+// SuSy 没有准确实时的人数口径，数字容易误导，统一跳到 mdpi.com 对应公开页查看。
+// kind 决定卡片图形母题，meta 是一句英文说明。
+function journalBoards(nameSystem) {
+  const base = `https://www.mdpi.com/journal/${nameSystem}`
+  return [
+    {
+      id: 'editorial-board',
+      kind: 'editorial',
+      label: 'Editorial Board',
+      meta: 'Journal editorial board members',
+      href: `${base}/editors`,
+    },
+    {
+      id: 'early-career-board',
+      kind: 'early-career',
+      label: 'Early Career Editorial Board',
+      meta: 'Early career researchers on the board',
+      href: `${base}/early-career-editors`,
+    },
+    {
+      id: 'guest-editors',
+      kind: 'guest',
+      label: 'Guest Editors',
+      meta: 'Editors of open special issues',
+      href: `${base}/guest_editors`,
+    },
+    {
+      id: 'reviewer-board',
+      kind: 'reviewer',
+      label: 'Reviewer Board',
+      meta: 'Journal reviewer board members',
+      href: `${base}/submission_reviewers`,
+    },
+  ]
+}
+
 export const JOURNAL_MANAGEMENT = [
   {
     label: 'AI',
@@ -349,6 +504,7 @@ export const JOURNAL_MANAGEMENT = [
       { label: 'Published', value: '1,284' },
       { label: 'Rejected & Archived', value: 436 },
     ],
+    boards: journalBoards('ai'),
   },
   {
     label: 'Electronics',
@@ -361,18 +517,19 @@ export const JOURNAL_MANAGEMENT = [
       { label: 'Published', value: '2,845' },
       { label: 'Rejected & Archived', value: 903 },
     ],
+    boards: journalBoards('electronics'),
   },
 ]
 
 // 特刊和 Topical Collection 在系统里是同一张表：special_issues.collection 布尔字段区分，
 // getCollectionName() 分别返回 Topical Collection / Special Issue。
 // 四个状态与 /academic-editor/special_issues/{status} 的 tab 一致。
-// 列表只放进行中（Pending + Online），按截止日期升序；Closed / Withdrawn 只在计数里体现。
-// Pending 尚未上线、没有公开页，所以没有截止日期和投稿数据；Collection 没有截止日期。
+// 列表卡片只展示 Online，或 Closed 且 published >= 5 的条目；Pending / Withdrawn 和未达标的 Closed 只进计数。
+// 列表最多 3 条，按截止日期升序；没有截止日期就不显示截止标签，不显示占位文案。
 export const SPECIAL_ISSUE_OVERVIEW = [
   { id: 'pending', label: 'Pending', value: 1 },
   { id: 'online', label: 'Online', value: 2 },
-  { id: 'closed', label: 'Closed', value: 1 },
+  { id: 'closed', label: 'Closed', value: 2 },
   { id: 'withdrawn', label: 'Withdrawn', value: 0 },
 ]
 
@@ -383,9 +540,8 @@ export const SPECIAL_ISSUE_ITEMS = [
     typeLabel: 'Topical Collection',
     journals: ['AI'],
     logo: '/assets/journals/ai.png',
+    // Collection 在设计上没有投稿截止日期，卡片不显示截止标签
     deadline: null,
-    // Collection 在设计上没有投稿截止日期
-    deadlineFallback: 'No deadline',
     submissions: 14,
     published: 6,
     status: 'Online',
@@ -404,36 +560,52 @@ export const SPECIAL_ISSUE_ITEMS = [
     statusState: 'success',
   },
   {
-    id: 'si-9315',
-    title: 'Trustworthy AI for Autonomous Systems',
+    id: 'si-8921',
+    title: 'Federated Learning for Secure IoT Systems',
+    typeLabel: 'Special Issue',
+    journals: ['Electronics'],
+    logo: '/assets/journals/electronics.png',
+    deadline: '2026-09-30T09:00:00',
+    submissions: 52,
+    published: 14,
+    status: 'Closed',
+    statusState: 'neutral',
+  },
+  {
+    // Closed 但 published < 5：只进计数，不出现在卡片列表
+    id: 'si-9012',
+    title: 'Smart Grid Analytics with Deep Learning',
     typeLabel: 'Special Issue',
     journals: ['AI'],
     logo: '/assets/journals/ai.png',
-    deadline: null,
-    // 已接受、尚未上线，还没有公开页和截止日期
-    deadlineFallback: 'No deadline yet',
-    submissions: null,
-    published: null,
-    status: 'Pending',
-    statusState: 'info',
+    deadline: '2026-10-15T09:00:00',
+    submissions: 18,
+    published: 3,
+    status: 'Closed',
+    statusState: 'neutral',
   },
 ]
 
 // Topic 与特刊是两套对象和状态：只有 Online / Closed。
-// 一个 Topic 可以挂多本期刊，所以行左侧用统一图标，不绑定某一本刊。
+// Topic 可以挂多本期刊，卡片用 Journals 区逐个列出刊标与刊名。
 export const TOPIC_OVERVIEW = [
   { id: 'online', label: 'Online', value: 2 },
   { id: 'closed', label: 'Closed', value: 1 },
 ]
 
 export const TOPIC_ITEMS = [
+  
   {
     id: 'topic-4520',
     title: 'Wearable Sensing for Digital Health',
-    typeLabel: 'Topic',
-    // 真实系统没有 Topic 的官方图标或 logo，用图标集里的 topic 语义图标
-    icon: 'topic',
-    journals: ['Electronics', 'AI'],
+    journals: [
+      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
+      { name: 'AI', logo: '/assets/journals/ai.png' },
+      { name: 'Sensors', logo: '/assets/journals/sensors.png' },
+      { name: 'Computers', logo: '/assets/journals/computers.png' },
+      { name: 'Future Internet', logo: '/assets/journals/futureinternet.png' },
+      { name: 'Mathematics', logo: '/assets/journals/mathematics.png' },
+    ],
     deadline: '2027-02-28T09:00:00',
     deadlineNote: null,
     submissions: 11,
@@ -444,16 +616,163 @@ export const TOPIC_ITEMS = [
   {
     id: 'topic-4483',
     title: 'Sustainable AI for Smart Cities',
-    typeLabel: 'Topic',
-    icon: 'topic',
-    journals: ['AI', 'Electronics'],
+    journals: [
+      { name: 'AI', logo: '/assets/journals/ai.png' },
+      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
+      { name: 'Smart Cities', logo: '/assets/journals/smartcities.png' },
+      { name: 'Future Internet', logo: '/assets/journals/futureinternet.png' },
+    ],
     deadline: '2027-06-30T09:00:00',
-    // 真实页面在截止日期被批准延期时标 Extended；申请中的状态不放进 Dashboard
+    // 真实系统用 original_submission_deadline 非空表示截止日期已批准延期
     deadlineNote: 'Extended',
     submissions: 22,
     published: 8,
     status: 'Online',
     statusState: 'success',
+  },
+  {
+    // 已关闭的 Topic：截止日期早于当前时间，真实系统按截止日期 + 60 天判定 Closed
+    id: 'topic-4310',
+    title: 'Digital Twins for Urban Mobility',
+    journals: [
+      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
+    ],
+    deadline: '2026-08-31T09:00:00',
+    deadlineNote: null,
+    submissions: 34,
+    published: 12,
+    status: 'Closed',
+    statusState: 'neutral',
+  }
+]
+
+// 证书入口：Dashboard 只展示名称和跳转入口，不在这里生成或下载证书。
+// 真实 SuSy 没有统一证书中心，证书分散在各角色业务页面；url 先占位，
+// 生产接入时替换为对应业务页面（由页面处理具体稿件、期刊和 A4/A5 选择）。
+export const CERTIFICATE_ENTRIES = [
+  {
+    id: 'acceptance-certificate',
+    label: 'Acceptance Certificate',
+    roles: ['author'],
+    url: '/user/my_manuscripts',
+  },
+  {
+    id: 'publication-certificate',
+    label: 'Publication Certificate',
+    roles: ['author'],
+    url: '/user/my_manuscripts',
+  },
+  {
+    id: 'english-editing-certificate',
+    label: 'English Editing Certificate',
+    roles: ['author'],
+    url: '/user/pre_english/status/rapid/my',
+  },
+  {
+    id: 'reviewer-certificate',
+    label: 'Review Confirmation Certificate',
+    roles: ['reviewer'],
+    url: '/user/reviewer/status/finished',
+  },
+  {
+    id: 'reviewer-board-certificate',
+    label: 'Reviewer Board Certificate',
+    roles: ['reviewer'],
+    url: '/user/reviewer/status/finished',
+  },
+  {
+    id: 'top-reviewer-award-certificate',
+    label: 'Top 1000 Reviewers Award Certificate',
+    roles: ['reviewer'],
+    url: '/user/reviewer/status/finished',
+  },
+  {
+    id: 'editor-role-certificate',
+    label: 'Editor Role Certificate',
+    roles: ['academic_editor', 'guest_editor'],
+    url: '/user/editor_roles',
+  },
+  {
+    id: 'topic-editor-certificate',
+    label: 'Topic Editor Certificate',
+    roles: ['topic_editor'],
+    url: '/user/editor_roles',
+  },
+  {
+    id: 'subject-editor-certificate',
+    label: 'Subject Editor Certificate',
+    roles: ['subject_editor'],
+    url: '/user/editor_roles',
+  },
+  {
+    id: 'english-editor-certificate',
+    label: 'English Editing Training Certificate',
+    roles: ['english_editor'],
+    url: '/english_editor/absence',
+  },
+]
+
+// Resources 入口：按角色分组的 guide / 指引文件 / 模板 / checklist。
+// 只提供查看或下载链接，不在 Dashboard 内做资源管理；url 为 mock，生产接入时替换真实来源。
+export const RESOURCE_GROUPS = [
+  {
+    id: 'author',
+    title: 'Author',
+    roles: ['author'],
+    items: [
+      { id: 'author-instructions', title: 'Instructions for Authors', kind: 'guide', action: 'view', url: 'https://www.mdpi.com/authors' },
+      { id: 'author-word-template', title: 'Manuscript Template (Word)', kind: 'template', action: 'download', url: '#' },
+      { id: 'author-latex-template', title: 'Manuscript Template (LaTeX)', kind: 'template', action: 'view', url: 'https://www.mdpi.com/authors/latex' },
+      { id: 'author-apc-guide', title: 'APC and Payment Guide', kind: 'guide', action: 'view', url: 'https://www.mdpi.com/about/apc' },
+    ],
+  },
+  {
+    id: 'reviewer',
+    title: 'Reviewer',
+    roles: ['reviewer'],
+    items: [
+      { id: 'reviewer-guidelines', title: 'Reviewer Guidelines', kind: 'guide', action: 'view', url: 'https://www.mdpi.com/reviewers' },
+      { id: 'reviewer-ethics', title: 'Peer Review Ethics', kind: 'guide', action: 'view', url: 'https://publicationethics.org/guidance' },
+      { id: 'reviewer-report-guide', title: 'How to Write a Review Report', kind: 'guide', action: 'view', url: '#' },
+    ],
+  },
+  {
+    id: 'academic-editor',
+    title: 'Academic Editor',
+    roles: ['academic_editor', 'editor_in_chief', 'section_editor_in_chief', 'subject_editor'],
+    items: [
+      { id: 'editor-guidelines', title: 'Editor Guidelines', kind: 'guide', action: 'view', url: '#' },
+      { id: 'editor-special-issue-guidelines', title: 'Special Issue Guidelines', kind: 'guide', action: 'view', url: 'https://www.mdpi.com/special_issues_guidelines' },
+      { id: 'editor-decision-workflow', title: 'Decision Workflow Guide', kind: 'guide', action: 'view', url: '#' },
+    ],
+  },
+  {
+    id: 'guest-editor',
+    title: 'Guest Editor',
+    roles: ['guest_editor'],
+    items: [
+      { id: 'guest-editor-handbook', title: 'Guest Editor Handbook', kind: 'pdf', action: 'download', url: '#' },
+      { id: 'guest-editor-agreement', title: 'Special Issue Agreement Checklist', kind: 'checklist', action: 'view', url: '#' },
+      { id: 'guest-editor-susy-tutorial', title: 'SuSy Tutorial', kind: 'pdf', action: 'download', url: '#' },
+    ],
+  },
+  {
+    id: 'topic-editor',
+    title: 'Topic Editor',
+    roles: ['topic_editor'],
+    items: [
+      { id: 'topic-editor-guide', title: 'Topic Editor Guide', kind: 'guide', action: 'view', url: '#' },
+      { id: 'topic-proposal-checklist', title: 'Topic Proposal Checklist', kind: 'checklist', action: 'view', url: '#' },
+    ],
+  },
+  {
+    id: 'english-editor',
+    title: 'English Editor',
+    roles: ['english_editor'],
+    items: [
+      { id: 'english-editor-guidelines', title: 'English Editing Guidelines', kind: 'guide', action: 'view', url: '#' },
+      { id: 'english-editor-style-guide', title: 'English Editing Style Guide', kind: 'pdf', action: 'download', url: '#' },
+    ],
   },
 ]
 

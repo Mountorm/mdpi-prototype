@@ -1,7 +1,7 @@
 <script setup>
 // 状态计数卡片：统一使用 Activity 的 Style 4（Split outline）。
 // 标签在左、数值在右，卡片按可用宽度自动换行；数量 2–5 个时都能铺满整行。
-// 每个计数都可点，跳到对应的筛选列表；原型内由父级统一弹提示。
+// 卡片可点，跳到对应的筛选列表，原型内由父级弹提示。
 defineProps({
   items: { type: Array, required: true },
 })
@@ -52,6 +52,7 @@ const emit = defineEmits(['select'])
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, color 0.12s ease,
     transform 0.12s ease;

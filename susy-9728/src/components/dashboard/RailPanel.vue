@@ -1,11 +1,14 @@
 <script setup>
 import { MHeading, MIcon } from '@mdpi-ui/design-system'
 import MetricCards from './MetricCards.vue'
+import BoardLinks from './BoardLinks.vue'
 
 // 统计面板的通用壳：审稿概览和各管理入口共用。
 // 宽版把入口链接放到标题右侧，数值在下方横排，避免整块又窄又高
 defineProps({
   panel: { type: Object, required: true },
+  // 可选：编委群体外链卡片（如期刊编委），与状态数字分区展示；不传则不渲染
+  boards: { type: Array, default: () => [] },
 })
 
 const emit = defineEmits(['open', 'select'])
@@ -34,5 +37,10 @@ const emit = defineEmits(['open', 'select'])
 
     <!-- 每个数字对应期刊页的一个状态 tab，可点击 -->
     <MetricCards :items="panel.items" @select="emit('select', $event)" />
+
+    <!-- 编委群体和稿件状态含义不同，单独分区；整卡在新窗口打开 mdpi.com 对应公开页 -->
+    <div v-if="boards.length" class="mt-5">
+      <BoardLinks :items="boards" />
+    </div>
   </section>
 </template>

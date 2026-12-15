@@ -73,11 +73,11 @@ const recentItems = computed(() => props.items.slice(0, 3))
               <div class="truncate text-[14px] font-semibold leading-snug text-color-default" :title="item.title">
                 {{ item.title }}
               </div>
-              <div class="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] leading-relaxed">
+              <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] leading-relaxed">
                 <span class="mono shrink-0 text-[11px] font-medium leading-none text-color-subtle">
                   {{ item.manuscriptId }}
                 </span>
-                <span class="shrink-0 text-color-subtlest" aria-hidden="true">·</span>
+                <span class="vsep" aria-hidden="true"></span>
                 <span class="truncate text-color-subtle">{{ item.journal }}</span>
               </div>
             </div>
@@ -124,6 +124,14 @@ const recentItems = computed(() => props.items.slice(0, 3))
 .record-row:focus-visible {
   outline: 2px solid var(--color-border-brand) !important;
   outline-offset: -2px;
+}
+
+.vsep {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  flex: none;
+  background: var(--color-border-default);
 }
 
 @media (prefers-reduced-motion: reduce) {

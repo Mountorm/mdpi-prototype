@@ -28,7 +28,11 @@ const affiliation = computed(() =>
       </div>
 
       <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-color-subtle">
-        <span>{{ affiliation }} · {{ user.country }}</span>
+        <span class="inline-flex items-center gap-2">
+          <span>{{ affiliation }}</span>
+          <span class="vsep" aria-hidden="true"></span>
+          <span>{{ user.country }}</span>
+        </span>
         <a
           v-if="user.orcid"
           :href="`https://orcid.org/${user.orcid}`"
@@ -73,5 +77,13 @@ const affiliation = computed(() =>
 
 .mono {
   font-family: var(--font-mono);
+}
+
+.vsep {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  flex: none;
+  background: var(--color-border-default);
 }
 </style>

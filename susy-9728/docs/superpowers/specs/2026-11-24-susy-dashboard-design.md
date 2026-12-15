@@ -94,16 +94,14 @@
 └───────────────────────────────────────────────────────────────────────────────┘
 
 ┌ Activity ────────────────────────────────────────────────── [This year v] ┐
-│ Author                    │ Reviewer              │ Guest Editor          │
-│ Manuscripts submitted  9  │ Reviews           26  │ Special Issues      2 │
-│ Published              5  │                       │ Topics              1 │
+│ Manuscripts submitted 9 │ Published 5 │ Reviews 26                         │
 │ ───────────────────────────────────────────────────────────────────────── │
-│ Academic Editor                                                           │
 │ Decisions 12 │ First Decision 8 │ Final Decision 4 │ Ethics Issues 1    │
 │ Oversee Special Issues 3 │ Oversee Topics 1 │ SI First Approvals 4 │ …   │
 │ ───────────────────────────────────────────────────────────────────────── │
-│ Awards & Grants                                                           │
-│ Journal Award Committees 1 │ Journal Awards received 0 │ Travel Grant …  │
+│ Journal Award Committees 1 │ Travel Grant (CHF) 1,800                   │
+│ ───────────────────────────────────────────────────────────────────────── │
+│ Guest-edited Special Issues 2 │ Guest-edited Topics 1                    │
 └───────────────────────────────────────────────────────────────────────────┘
 
 ┌ My submissions ───────────────────────────────────────── Show all → ┐
@@ -150,7 +148,7 @@ This prototype does not redesign, simulate, or connect this section.
 | 姓名 | `title_id` + `firstname` + `lastname` | `Dr Susy Goodgood`，18px 加粗 |
 | 邮箱 | `email` | 姓名右侧，13px 次要文字 |
 | 机构 | `department` + `organization` | `Department of Ecology, University of Zurich` |
-| 国家 | `country` | 跟在机构后，`· Switzerland` |
+| 国家 | `country` | 跟在机构后，`,` 连接（不用中点） |
 | ORCID | `orcid` | 彩色 ORCID 图标 + `0000-0002-1825-0097`，外链到 orcid.org；未绑定时显示灰色 ORCID 图标，不带号码 |
 
 规则：
@@ -185,24 +183,22 @@ This prototype does not redesign, simulate, or connect this section.
 
 ### 4.3 Activity 概览区
 
-- 位于队列下方，作为整宽描边面板；内部不再分组，所有指标平铺成卡片网格，每张卡片「指标名 + 数值」
-- 卡片按可用宽度自动换行：宽屏 4 列、中屏 3 列、平板 2 列、窄屏 1 列；卡片等宽等高，数值贴底对齐
-- 默认只显示两行卡片，可见数量 = 2 × 当前列数；底部 `Show more` 展开全部，展开后变 `Show less`。窗口跨断点时按新的列数重新计算两行
-- 每组指标如下，名称沿用 SuSy 现有菜单、页面和字段叫法：
-  - `Author`：`Manuscripts submitted`（Submitted Manuscripts）、`Published`（作者稿件列表的 Published 状态）
-  - `Reviewer`：`Reviews`（Reviewer 菜单）
-  - `Academic Editor`：`Decisions`（Decisions 菜单 / Finish a decision）、`First Decision`、`Final Decision`、`Ethics Issues handled`（Ethics Issue 菜单）、`Oversee Special Issues`、`Oversee Topics`（Oversee Special Issue / Oversee Topics 页面）、`Special Issue First Approvals`、`Topic First Approvals`（First Approval 决策）
-  - `Guest Editor`：`Guest-edited Special Issues`、`Guest-edited Topics`（作为 Guest Editor 服务的特刊和 Topic；平铺后不再有组名，用前缀区分于 Oversee）
-  - `Awards & Grants`：`Journal Award Committees`（期刊奖项委员会成员关系）、`Journal Awards received`（获奖申请记录中标记为 winner）、`Travel Grant (CHF)`（会议赞助记录中的 Editor Travel Grant）
-- 卡片内指标名在上、数值在下；数值使用等宽数字，卡片之间不画分隔线
-- 默认样式为白底 + 四周完整描边（不允许只画单边）；悬停和键盘 focus 统一为四周品牌色描边 + `--shadow-default` 轻阴影 + 1px 上浮，整张卡片可点
-- 开发环境在标题行提供四套卡片样式切换（Outline card / Hover outline / Header band / Split outline），仅用于业务评估；生产构建隐藏切换器并固定 Style 1
+- 位于队列下方，作为整宽描边面板；按业务分成三条横向区块纵向堆叠，**不显示分组标题**，不加左侧品牌色条。Activity 固定使用 `04 Offset print` 方案：三条区块共用一块固定间距的斜线底纸和同一个 MDPI 官方 LOGO 水印（只出现一次，固定尺寸贴右下，不随区块高度缩放）；不再提供 `Design` 切换下拉
+- 卡片尺寸统一（148×92px），按区块宽度自然换行；底纹按固定间距重复铺开，区块被内容撑高时图案只延伸、不按比例放大；375 宽无横向溢出
+- 卡片悬停 / focus 保留硬投影上移反馈；同时用 ECharts 浮层展示该指标的趋势图：普通计数指标显示最近 6 个月折线图，`Travel Grant (CHF)` 按月没有意义，显示最近 5 年年度条形图。浮层跟随卡片位置出现在卡片下方或上方，不改变页面布局，移出 / 失焦 / 页面滚动 / 窗口尺寸变化时关闭；图表支持键盘 focus 与 reduced-motion
+- 趋势图数据来自每条 Activity mock 指标的 `trend` 数组（原型演示数据，与 month / year / all 三个值保持口径一致：计数指标近 6 个月合计不超过当年值，Travel Grant 按年度）；生产接入时需替换为真实的时间序列数据源，趋势数据仅用于展示，不影响卡片计数与显隐
+- 三组分组与名称（仅数据/无障碍标签使用，界面不渲染标题）：
+  - `Author & Reviewer`（4）：`Manuscripts submitted`（Submitted Manuscripts）、`Published`（作者稿件列表的 Published 状态）、`Reviews`（Reviewer 菜单）、`Journal Awards received`（获奖申请记录中标记为 winner）
+  - `Academic Editor`（10）：`Decisions`（Decisions 菜单 / Finish a decision）、`First Decision`、`Final Decision`、`Ethics Issues handled`（Ethics Issue 菜单）、`Oversee Special Issues`、`Oversee Topics`（Oversee Special Issue / Oversee Topics 页面）、`Special Issue First Approvals`、`Topic First Approvals`（First Approval 决策）、`Journal Award Committees`（期刊奖项委员会成员关系）、`Travel Grant (CHF)`（会议赞助记录中的 Editor Travel Grant）
+  - `Guest Editor & Topic Editor`（2）：`Guest-edited Special Issues`、`Guest-edited Topics`（作为 Guest Editor / Topic Editor 服务的特刊和 Topic，按角色显隐）
+- 指标按两个条件显隐：账号缺少所属身份时不展示；当前时间维度下数值为 0（或 `'0'`）时不展示。切换时间维度按新数值重新显隐，整组都没有可见指标时该区块不渲染；不再显示 `0` 或 `—` 占位卡片，也不提供四套样式切换器或折叠 Show more
+- 卡片内指标名在上、数值在下；白底描边卡片，悬停和键盘 focus 时上移并出现硬投影，整张卡片可点
 - 右上角时间维度下拉：`This month` / `This year` / `All time`，默认 `This year`；时间维度只作用于 Activity，不改变待办队列的筛选条件
 - 不同指标在真实系统里的时间口径并不一致：投稿、审稿、决定、审批有明确动作时间，Oversee、Guest Editor、Journal Awards、Travel Grant 更接近当前快照或年度记录。原型对每个指标都给了三个维度的 mock 值，生产接入时的可用性见 [activity-data-sources.md](../activity-data-sources.md)
 - 各时间维度的值是**全局固定值**，不随角色 Chip 或队列筛选变化，避免用户以为数字也被筛掉
 - Activity 表达已完成的工作量和服务 / 认可概览，不与上方队列的截止状态计数共用数字，改 mock 时不需要互相对齐
-- 没有数据时显示 `0` 或 `—`，不隐藏指标项，避免布局跳动
-- **按角色显隐**：每个指标继承所属身份的显示规则，只显示当前账号拥有的身份对应的卡片；`Awards & Grants` 不绑定身份，始终显示。所有卡片都不可见时整块不渲染，不显示空面板
+- 0 值指标隐藏是产品规则：不同账号拥有的身份和活跃度不同，不展示与自己无关的空指标；隐藏后卡片位置自然前移，固定卡片尺寸保证单卡样式不随数量变形
+- **按角色显隐**：每个指标继承所属身份的显示规则，只显示当前账号拥有的身份对应的卡片；`roles` 为空的指标（Journal Awards received、Journal Award Committees、Travel Grant）不绑定身份，始终显示。某一栏没有可见指标时整栏不渲染，所有栏都不可见时整块不渲染
 - **每项都是入口**：点击进入对应列表页或详情页，`url` 先用 `#` 占位，原型内只弹待接入提示
 - 演示账号的角色写在 `CURRENT_USER_ROLES`，和 `Internal Editor` 占位逻辑分开，不根据队列里出现的任务反推
 - **数据口径风险**：`Journal Awards` 只能用 `awards_requests` 中 `is_winner = 1` 的记录按邮箱关联，市场部直接导入的获奖记录没有身份字段；`Travel Grant` 来自会议赞助记录，不是 Editor Profile 的 EiC 金额，年度按 `budget_time` 自然年计算。原型数字只作展示，生产接入前需要先确定奖项覆盖率、年度口径和权限口径。表和字段见 [activity-data-sources.md](../activity-data-sources.md)
@@ -344,7 +340,8 @@ Reviewer 和 Academic Editor 不进入此区块，原因：
 
 - 位于队列下方、My submissions 之后，整宽横列；仅 `reviewer` 角色出现
 - 标题 `Review`，右侧是 `Show all reviews`，指向审稿列表页（原型内弹提示）
-- 只保留 Overview，不列明细：一条审稿记录要么作为待办出现在队列里，要么已经结束；单独列活跃记录会和队列完全重复，列已完成记录又和 Activity、完整列表重复
+- 保留 Overview，下方增加 `Recently reviewed` 明细：一条审稿记录待办时已在队列里出现，所以明细只展示近期已完成的审稿（最多 3 条），与待办队列不重复
+- Recently reviewed 复用 My submissions 的稿件行结构与样式：左侧期刊刊标，中间标题 + 稿件编号与期刊，右侧状态标签；审后最终发表的稿件标 `Published`（success），审稿意见已交、稿件仍在处理中的标 `Under review`（info）；整行可点击，显示待接入 toast
 - Overview 三格，与真实审稿页 `/user/reviewer/status/{status}` 的三个 tab 一一对应：
 
   | 数值 | 口径 | 当前值 |
@@ -354,7 +351,7 @@ Reviewer 和 Academic Editor 不进入此区块，原因：
   | Declined | 已拒绝的邀请累计数 | 6 |
 
 - Pending 由 `tasks` 直接计算，队列条数变化时同步变化；Finished、Declined 是累计快照
-- 不展示明细列表，也不展示审稿截止日期：待办队列已经逐条给出稿件、状态和截止日期，模块只提供角色视角的数量和入口
+- 不展示审稿截止日期：待办队列已经逐条给出稿件、状态和截止日期；明细卡片只展示近期已完成审稿的稿件和后续状态
 
 ### 4.7 管理入口（期刊、特刊 / Collection、Topic）
 
@@ -363,11 +360,12 @@ Reviewer 和 Academic Editor 不进入此区块，原因：
 | 区块 | 角色门槛 | 内容 |
 | --- | --- | --- |
 | Journal management | `editor_in_chief`（主编）或 `section_editor_in_chief`（栏目主编） | New Submissions 24、Under Processing 68、Finalizing 12、Published 1,284、Rejected & Archived 436；标题行下方单独一行放期刊 tab |
-| Special issues & Collections | `guest_editor`（客编） | Pending 1、Online 2、Closed 1、Withdrawn 0；下方列 3 条进行中的特刊 / Collection |
+| Special issues & Collections | `guest_editor`（客编） | Pending 1、Online 2、Closed 2、Withdrawn 0；下方列符合规则的 3 条特刊 / Collection |
 | Topics | `topic_editor`（Topic 编辑，原型角色位） | Online 2、Closed 1；下方列 2 条在线 Topic |
 
 - Journal management 对应 `/external-editor/journal/{name_system}`，五个数字就是页面顶部的五个状态 tab；只统计已提交及之后的稿件，未完成投稿不计入
-- 一个账号可以同时管理多本期刊：编委角色按「期刊 + 邮箱」逐刊授予，`User::getExternalEditorJournals()` 按期刊 id 合并，侧边菜单也是「一刊一条」。因此模块内把可管理的期刊直接铺成一行纯文字 tab，每项是「官方刊标 + 刊名」；当前期刊用品牌色文字和 2px 下划线标出，其余为灰色文字；悬停文字变正文色并出现灰色提示下划线，按下转品牌色，点一次即切换，不做下拉。切换后五个数字整组替换。期刊较多时 tab 自动换行，超过一行的数量需要改成可折叠，原型只放两本
+- Journal management 下方加 `Boards` 区，仅 EiC / Section EiC 可见，四张无数字的外链卡片对应四个编委群体：Editorial Board、Early Career Editorial Board、Guest Editors、Reviewer Board。SuSy 没有准确实时的人数口径，数字容易误导，所以卡片不显示人数，只用不同的主题线稿图形区分（名录版头 / 上升阶梯 / 叠放特刊封面 / 审稿圆环勾选），文案为完整官方名称 + 一句英文说明 + `Open on mdpi.com` 外链指示，整卡新窗口打开 mdpi.com 公开页（`/editors`、`/early-career-editors`、`/guest_editors`、`/submission_reviewers`）；随期刊 tab 切换。宽屏 4 列、中屏 2 列、窄屏 1 列（按模块宽度容器查询），键盘 focus 可见，`prefers-reduced-motion` 下关闭过渡与位移；不加分隔线，也不显示 `Boards` 小标题，只靠间距与上方状态卡片分开，不放公开页新窗口提示；`Open on mdpi.com` 只保留文字，不配外链图标；与状态数字分区，不混在一组卡片里
+- 一个账号可以同时管理多本期刊：编委角色按「期刊 + 邮箱」逐刊授予，`User::getExternalEditorJournals()` 按期刊 id 合并，侧边菜单也是「一刊一条」。因此模块内把可管理的期刊直接铺成一行纯文字 tab，每项是「官方刊标 + 刊名」；当前期刊用品牌色文字和 2px 下划线标出，其余为灰色文字；悬停文字变正文色并出现灰色提示下划线，按下转品牌色，点一次即切换，不做下拉。切换后五个状态数字和 Boards 外链卡片整组替换。期刊较多时 tab 自动换行，超过一行的数量需要改成可折叠，原型只放两本
 - 选中态按期刊 id 比较，不能按对象引用比较：`ref` 会把选中项包成响应式代理，和列表里的原始对象不相等
 - 只有一本期刊时仍显示一个处于选中态的 tab，不隐藏，保持模块结构一致
 - 不显示 `Sections you oversee`，因为页面没有 Section 维度，Section EiC 打开的也是整刊，Section 过滤当前未生效
@@ -376,8 +374,8 @@ Reviewer 和 Academic Editor 不进入此区块，原因：
 - Magazine Editor、Editorial Manager 虽然能打开期刊页面，但列表通常为空；没有期刊编委角色时不显示本模块，避免一排 0 被误读为「可看全部」
 - Guest Editor、Topic 编委走各自的特刊 / Topic 模块，不并入这里；EiC 白名单不产生入口，也不产生本模块
 - 特刊与 Topical Collection 是同一张表：`special_issues.collection` 是布尔字段，`getCollectionName()` 返回 Topical Collection 或 Special Issue，真实列表页也把两者混排，所以共用 `Special issues & Collections` 一个模块。四格计数对应 `/academic-editor/special_issues/{status}` 的 Pending / Online / Closed / Withdrawn
-- 特刊列表只取进行中（Pending + Online），最多 3 条，按截止日期升序；Closed / Withdrawn 只出现在计数里。每行：期刊刊标、标题、类型、期刊、截止日期、submitted / published，右侧状态标签。Collection 没有投稿截止日期；Pending 尚未上线，没有公开页，显示 `No deadline yet` 且不显示投稿数
-- Topic 是独立对象 `MultidisciplinaryTopic`，只有 Online / Closed 两个状态。一个 Topic 可以挂多本期刊，行左侧用统一图标而不是某本刊的刊标，第二行显示联合期刊；截止日期被批准延期时标 `Extended`，申请中的延期不放进 Dashboard
+- 特刊卡片列表只展示 Online，或 Closed 且 published >= 5 的条目；Pending、Withdrawn 和 published < 5 的 Closed 只出现在计数里。最多 3 条。每行：期刊刊标、标题、类型、期刊；submitted / published 放在第二行末尾并左对齐（用自然语言写 `Special Issue in Electronics` / `Topical Collection in AI`，多刊用 `and` 连接，不用括号拼接；后用浅灰竖线接小号大写标签 + 13px 加粗数字的纯文字，两项之间也用竖线分隔，无底色无边框；Submitted 为中性色数字，Published 为品牌蓝数字），不增加卡片高度，比次要文字醒目但弱于右侧彩色状态标签；不放在右侧右对齐，也不用胶囊或进度条（published 不全来自 submitted，比例容易被误读）；右侧是标签组，截止日期用 outline 标签放左边、状态标签放右边，没有截止日期就不显示截止标签，已关闭（Closed）的条目也不显示截止日期，也不显示 `No deadline` 等占位文案；Approved 延期的 `Extended` 用括号附在截止标签内
+- Topic 是独立对象 `MultidisciplinaryTopic`，只有 Online / Closed 两个状态。一个 Topic 可以挂多本期刊，由独立组件 `TopicPanel.vue` 维护，不复用特刊卡片：浅边框卡片，标题和右侧截止日期 / 状态标签在上；卡片分上下两层：上层白底区是标题、右侧截止日期 / 状态标签，标题下方左对齐展示 submitted / published 行内数字（Published 为品牌蓝，用竖线分隔）；下层浅底期刊条用 `Journals` 标签逐本列出全部刊标 + 刊名，自动换行、不做数量截断（不写 `Topic in ...` 句子，不放条目图标）；截止日期被批准延期时标 `(Extended)`，Closed 条目不显示截止日期。调研结论：`MultidisciplinaryTopic.submission_deadline` 为 `nullable=false`，Closed 由截止日期加 60 天推导（`getClosedDate()`），`original_submission_deadline` 非空表示已延期，因此 Topic 在数据上都有截止日期，原型 Online 条目均带 due date
 - 真实系统没有全局 Topic Editor 角色，身份记在 `MultidisciplinaryTopicBoardRel` 上；原型用 `topic_editor` 角色位表达「至少管理一个 Topic」，生产接入时按 Topic 关系推导
 - 计数包含全部状态，列表只列进行中；持有角色但条目为 0 时保留计数、不渲染列表
 - 每本特刊 / Topic 的投稿数和已发表数现在分别统计，生产需要一次聚合，否则每个模块会打出多次查询
@@ -389,7 +387,8 @@ Reviewer 和 Academic Editor 不进入此区块，原因：
 - 管理链接指向对应后台列表页，`href` 用 `#` 占位，原型内弹待接入提示
 - 管理类角色不进待办队列，也不出现在队列的角色筛选里
 - 演示账号同时持有 Author、Reviewer、Academic Editor 和四个管理角色，以便一次看全所有区块；真实账号不会同时拥有全部分工
-- 管理入口之后固定追加 `Resources` 和 `Certificates` 两块，内容尚未调研，本轮只放占位：保留面板外框、标题和 `Content to be defined.`，并纳入自定义开关与排序；不绑定角色。接入前不能把它们当作可用功能
+- `Resources` 是面向各角色的 guide、指引文件、模板和 checklist 的查看 / 下载入口，使用 mock 数据：沿用 Dashboard 标准面板外框，内部按 Author / Reviewer / Academic Editor / Guest Editor / Topic Editor / English Editor 分组，只显示当前账号包含角色的分组；宽容器双列分组、窄屏单列。每行由资源类型图标、资源名称和右侧查看 / 下载图标组成，整行可点击，原型内统一弹待接入提示；没有可用资源时整块不渲染，并纳入自定义开关与排序。生产接入时需要确认资源的真实来源，以及按期刊绑定的 Instructions / 模板如何选择期刊
+- `Certificates` 只展示可下载证书入口，不在 Dashboard 生成或下载证书：沿用现有整宽面板外框，内部为卡片网格，不按角色分组；每张卡只显示证书名称和右侧 `open_in_new` 图标，整卡可点，原型内统一弹待接入提示，生产环境跳到对应证书下载页面。入口按当前账号的角色 / 资格过滤，没有可下载证书时整块不渲染，并纳入自定义开关与排序。覆盖作者、审稿人、学术编辑（含 Guest Editor / Topic Editor / Subject Editor）、English Editor 培训和 Top 1000 Reviewers 证书；真实系统的具体稿件、期刊、审稿日期区间和 A4 / A5 选择不在 Dashboard 重复实现
 
 ### 4.8 Internal Editor 占位
 
@@ -709,11 +708,14 @@ src/
 │       ├── ProfileCard.vue
 │       ├── ActivitySummary.vue
 │       ├── MetricCards.vue
+│       ├── BoardLinks.vue
 │       ├── TaskQueue.vue
 │       ├── TaskRowItem.vue
 │       ├── StatusOverviewSection.vue
 │       ├── CollectionPanel.vue
-│       ├── PlaceholderPanel.vue
+│       ├── TopicPanel.vue
+│       ├── CertificatesPanel.vue
+│       ├── ResourcesPanel.vue
 │       ├── RailPanel.vue
 │       ├── DashboardCustomizeModal.vue
 │       └── LegacyInternalEditorSection.vue
@@ -729,11 +731,14 @@ src/
 - `ProfileCard.vue`：身份板块，展示姓名、邮箱、机构、国家、ORCID，右侧动作由插槽传入
 - `ActivitySummary.vue`：Activity 标题、时间维度下拉、指标卡片网格
 - `MetricCards.vue`：状态计数卡片，统一用 Activity 的 Style 4（标签左、数值右、四周描边），My submissions / Review / 期刊管理 / 特刊 / Topic 共用；按宽度自动换行，每个计数可点，悬停 / focus 与 Activity 卡片一致，原型内只弹提示
+- `BoardLinks.vue`：Boards 区的四张无数字外链卡片，按 kind 渲染线稿图形（名录 / 阶梯 / 特刊封面 / 审稿圆环），整卡新窗口打开 mdpi.com 公开页；按模块宽度容器查询 4 / 2 / 1 列，支持 focus 与 reduced-motion
 - `TaskQueue.vue`：队列头部、截止状态、筛选、结果计数、任务行列表
 - `TaskRowItem.vue`：单条任务的行展示、整行点击与悬停
 - `StatusOverviewSection.vue`：状态概览 + 可选明细面板，My submissions 和 Review 共用；明细最多三条，Review 只传计数不传明细
-- `CollectionPanel.vue`：特刊 / Collection 与 Topic 共用的管理面板，状态数字 + 最多三条进行中条目；行内区分类型、期刊、截止日期和投稿进度，特刊用期刊刊标、Topic 用统一图标
-- `PlaceholderPanel.vue`：内容待调研模块的空面板，目前用于 Resources 和 Certificates，只保留标题和占位说明
+- `CollectionPanel.vue`：特刊 / Collection 的独立管理面板，状态数字 + 最多三条进行中条目；行内区分类型、期刊、截止日期和投稿进度，特刊用期刊刊标
+- `TopicPanel.vue`：Topic 的独立管理面板，复用 `MetricCards` 展示计数，卡片结构单独维护（标题 + 标签 + Journals 刊标 / 刊名 + 投稿数据）
+- `CertificatesPanel.vue`：证书入口面板，卡片网格展示证书名称与跳转入口；只提供入口，不处理生成和下载
+- `ResourcesPanel.vue`：按角色分组的资源列表面板，区分查看和下载入口；只提供链接，不做资源管理
 - `LegacyInternalEditorSection.vue`：底部占位
 - `dashboard.js`：任务、最近投稿、稿件 / 审稿 / 特刊 / Topic 状态总览、角色和类型文案
 - `taskPriority.js`：优先级判定、排序、筛选、相对时间文案
@@ -809,8 +814,7 @@ src/
 
 - `/` 显示 13 条待办，队列标题行显示 `All tasks 13 / Overdue 2 / Next 7 days 1`；队列下方 `My submissions` 显示 Recent submissions 3 条与 Overview 四状态数字
 - Activity 右上角为 `This month` / `This year` / `All time` 下拉，默认 `This year`；切换后所有指标同时换成该时间维度的 mock 值，时间维度不影响待办队列的筛选和计数
-- Activity 默认只显示两行卡片（2 × 当前列数），底部为 `Show more`；展开后显示全部 16 张，按钮变 `Show less`；1440 宽下默认显示 8 张
-- Activity 不再分组，16 个指标平铺成卡片；默认 `This year` 下：Manuscripts submitted 9、Published 5、Reviews 26、Guest-edited Special Issues 2、Guest-edited Topics 1、Decisions 12、First Decision 8、Final Decision 4、Ethics Issues handled 1、Oversee Special Issues 3、Oversee Topics 1、Special Issue First Approvals 4、Topic First Approvals 2、Journal Award Committees 1、Journal Awards received 0、Travel Grant (CHF) 1,800。切到 `This month` / `All time` 时各指标取对应 mock 值，例如 Submitted 分别为 2 / 41、Reviews 分别为 3 / 154
+- Activity 按业务分成三条横向区块，不显示分组标题；固定使用 `04 Offset print`，指标按角色显隐且当前时间维度下 0 值不展示；悬停卡片浮出 ECharts 趋势图。默认 `This year` 下可见 15 张：Manuscripts submitted 9、Published 5、Reviews 26、Guest-edited Special Issues 2、Guest-edited Topics 1、Decisions 12、First Decision 8、Final Decision 4、Ethics Issues handled 1、Oversee Special Issues 3、Oversee Topics 1、Special Issue First Approvals 4、Topic First Approvals 2、Journal Award Committees 1、Travel Grant (CHF) 1,800；Journal Awards received 为 0 不展示。切到 `This month` / `All time` 时按对应 mock 值重新过滤 0 值，例如 Submitted 分别为 2 / 41、Reviews 分别为 3 / 154
 - 默认顺序为：animals-2412、sensors-2765、plants-1880、Digital Twins for Smart Manufacturing、mathematics-2288、Plant Bioactives in Metabolic Health、coatings-3320、biomedicines-1546、foods-3157、Sustainable Aquaculture in Coastal Regions、energies-3771、Precision Nutrition in Ageing Populations、molecules-4021
 - 每条任务第一行是动词开头的动作文案，不出现任务类型标签
 - 队列是一条连续的列表，不出现 Overdue / Due soon / Later / No due date 分组标题

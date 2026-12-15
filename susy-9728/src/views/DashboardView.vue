@@ -2,26 +2,31 @@
 import { computed, ref, watch } from 'vue'
 import { MButton, MToast } from '@mdpi-ui/design-system'
 import ActivitySummary from '@/components/dashboard/ActivitySummary.vue'
+import CertificatesPanel from '@/components/dashboard/CertificatesPanel.vue'
 import CollectionPanel from '@/components/dashboard/CollectionPanel.vue'
+import TopicPanel from '@/components/dashboard/TopicPanel.vue'
 import DashboardCustomizeModal from '@/components/dashboard/DashboardCustomizeModal.vue'
 import ProfileCard from '@/components/dashboard/ProfileCard.vue'
 import TaskQueue from '@/components/dashboard/TaskQueue.vue'
 import StatusOverviewSection from '@/components/dashboard/StatusOverviewSection.vue'
 import LegacyInternalEditorSection from '@/components/dashboard/LegacyInternalEditorSection.vue'
-import PlaceholderPanel from '@/components/dashboard/PlaceholderPanel.vue'
 import RailPanel from '@/components/dashboard/RailPanel.vue'
+import ResourcesPanel from '@/components/dashboard/ResourcesPanel.vue'
 import {
+  CERTIFICATE_ENTRIES,
   CURRENT_USER,
   CURRENT_USER_ROLES,
   JOURNAL_MANAGEMENT,
   MANAGEMENT_PANELS,
   REVIEW_OVERVIEW,
+  RESOURCE_GROUPS,
   SPECIAL_ISSUE_ITEMS,
   SPECIAL_ISSUE_OVERVIEW,
   SUBMISSION_OVERVIEW,
   TOPIC_ITEMS,
   TOPIC_OVERVIEW,
   mockNow,
+  recentReviews,
   recentSubmissions,
   tasks,
 } from '@/data/dashboard'
@@ -54,7 +59,23 @@ const managementPanels = computed(() =>
   ),
 )
 
-// 编委角色按期刊分别授予，同一账号可以管理多本期刊；模块内切换，五个数字随期刊变化
+// Resources 按账号角色显示分组；没有可用资源时整块不渲染
+const resourceGroups = computed(() =>
+  RESOURCE_GROUPS.filter(
+    (group) =>
+      group.items.length > 0 &&
+      group.roles.some((role) => CURRENT_USER_ROLES.includes(role)),
+  ),
+)
+
+// 证书入口按当前账号的角色 / 资格过滤；没有可下载证书时整块不渲染
+const certificateEntries = computed(() =>
+  CERTIFICATE_ENTRIES.filter((entry) =>
+    entry.roles.some((role) => CURRENT_USER_ROLES.includes(role)),
+  ),
+)
+
+// 编委角色按期刊分别授予，同一账号可以管理多本期刊；模块内切换，状态数字和编委人数随期刊变化
 const selectedJournal = ref(JOURNAL_MANAGEMENT[0])
 
 const journalPanel = computed(() => {
@@ -68,6 +89,16 @@ const journalPanel = computed(() => {
 
 const hasReviewerRole = computed(() => CURRENT_USER_ROLES.includes('reviewer'))
 
+// 特刊卡片只展示 Online，或 Closed 且已发表不少于 5 篇的条目；
+// Pending、Withdrawn 和未达标的 Closed 只出现在顶部计数里
+const specialIssueItems = computed(() =>
+  SPECIAL_ISSUE_ITEMS.filter(
+    (item) =>
+      item.status === 'Online' ||
+      (item.status === 'Closed' && (item.published ?? 0) >= 5),
+  ),
+)
+
 // 可自定义的只有右栏模块；待办队列是分诊入口，固定不动，也不允许隐藏
 const MODULE_STORAGE_KEY = 'susy-dashboard-modules'
 
@@ -76,9 +107,9 @@ const dashboardModules = computed(() => {
   if (hasAuthorRole.value) modules.push({ id: 'in-progress', title: 'My submissions' })
   if (hasReviewerRole.value) modules.push({ id: 'peer-review', title: 'Review' })
   for (const panel of managementPanels.value) modules.push({ id: panel.id, title: panel.title })
-  // 内容待调研，先占位；不绑定角色，所有用户都能看到自己的资源和证书入口
-  modules.push({ id: 'resources', title: 'Resources' })
-  modules.push({ id: 'certificates', title: 'Certificates' })
+  // Resources 和 Certificates 只展示入口，按当前账号可用内容决定是否出现
+  if (resourceGroups.value.length) modules.push({ id: 'resources', title: 'Resources' })
+  if (certificateEntries.value.length) modules.push({ id: 'certificates', title: 'Certificates' })
   return modules
 })
 
@@ -205,13 +236,15 @@ function showPrototypeToast() {
           @view-all="showPrototypeToast"
           @select="showPrototypeToast"
         />
-        <!-- 审稿模块：只对 Reviewer 出现，结构同 My submissions，但不列明细，避免和队列重复 -->
+        <!-- 审稿模块：只对 Reviewer 出现，结构同 My submissions，列出近期审过的稿件 -->
         <StatusOverviewSection
           v-else-if="module.id === 'peer-review'"
           heading="Review"
           heading-id="review-heading"
           action-label="Show all reviews"
           :overview="REVIEW_OVERVIEW"
+          recent-title="Recently reviewed"
+          :items="recentReviews"
           @open="showPrototypeToast"
           @view-all="showPrototypeToast"
           @select="showPrototypeToast"
@@ -220,6 +253,7 @@ function showPrototypeToast() {
         <RailPanel
           v-else-if="module.id === 'journals-sections'"
           :panel="journalPanel"
+          :boards="selectedJournal.boards"
           @open="showPrototypeToast"
           @select="showPrototypeToast"
         >
@@ -245,12 +279,12 @@ function showPrototypeToast() {
           v-else-if="module.id === 'special-issues'"
           :panel="managementPanel(module.id)"
           :overview="SPECIAL_ISSUE_OVERVIEW"
-          :items="SPECIAL_ISSUE_ITEMS"
+          :items="specialIssueItems"
           @open="showPrototypeToast"
           @view-all="showPrototypeToast"
           @select="showPrototypeToast"
         />
-        <CollectionPanel
+        <TopicPanel
           v-else-if="module.id === 'topics'"
           :panel="managementPanel(module.id)"
           :overview="TOPIC_OVERVIEW"
@@ -259,16 +293,15 @@ function showPrototypeToast() {
           @view-all="showPrototypeToast"
           @select="showPrototypeToast"
         />
-        <!-- 内容待调研：先保留模块位置，自定义里可以开关和排序 -->
-        <PlaceholderPanel
+        <ResourcesPanel
           v-else-if="module.id === 'resources'"
-          heading="Resources"
-          heading-id="resources-heading"
+          :groups="resourceGroups"
+          @select="showPrototypeToast"
         />
-        <PlaceholderPanel
+        <CertificatesPanel
           v-else-if="module.id === 'certificates'"
-          heading="Certificates"
-          heading-id="certificates-heading"
+          :items="certificateEntries"
+          @select="showPrototypeToast"
         />
         <!-- 其余管理入口的兜底，当前没有角色命中 -->
         <RailPanel

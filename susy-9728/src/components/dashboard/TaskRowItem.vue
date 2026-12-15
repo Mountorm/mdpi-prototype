@@ -58,13 +58,13 @@ const dueClass = {
       <div class="task-action text-[14px] font-bold leading-snug text-color-brand-bold">
         {{ type.label }}
       </div>
-      <div class="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] leading-relaxed">
+      <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] leading-relaxed">
         <!-- 主体做成“标签”而不是正文：编号小一号用等宽，特刊 / Topic 小一号大写并加字距 -->
         <span
           class="shrink-0 text-[11px] font-medium leading-none text-color-subtle"
           :class="isManuscript ? 'mono' : 'uppercase tracking-[0.04em]'"
         >{{ subject }}</span>
-        <span class="shrink-0 text-color-subtlest" aria-hidden="true">·</span>
+        <span class="vsep" aria-hidden="true"></span>
         <span class="truncate text-color-subtle" :title="task.title">{{ task.title }}</span>
       </div>
     </div>
@@ -120,6 +120,14 @@ const dueClass = {
 .task-row:focus-visible {
   outline: 2px solid var(--color-border-brand) !important;
   outline-offset: -2px;
+}
+
+.vsep {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  flex: none;
+  background: var(--color-border-default);
 }
 
 @media (prefers-reduced-motion: reduce) {
