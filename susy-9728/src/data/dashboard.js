@@ -221,7 +221,7 @@ export const recentSubmissions = [
     manuscriptId: 'animals-2599',
     title: 'Movement Ecology of Reintroduced Ibex',
     journal: 'Animals',
-    logo: '/assets/journals/animals.png',
+    logo: './assets/journals/animals.png',
     ...MY_MANUSCRIPT_STATUS.underReview,
   },
   {
@@ -229,7 +229,7 @@ export const recentSubmissions = [
     manuscriptId: 'plants-2044',
     title: 'Photosynthetic Plasticity in Urban Trees',
     journal: 'Plants',
-    logo: '/assets/journals/plants.png',
+    logo: './assets/journals/plants.png',
     ...MY_MANUSCRIPT_STATUS.paperAccepted,
   },
   {
@@ -237,7 +237,7 @@ export const recentSubmissions = [
     manuscriptId: 'nutrients-2871',
     title: 'Dietary Fibre Intake and Gut Microbiome Diversity',
     journal: 'Nutrients',
-    logo: '/assets/journals/nutrients.png',
+    logo: './assets/journals/nutrients.png',
     ...MY_MANUSCRIPT_STATUS.pendingAuthorRevision,
   },
 ]
@@ -424,7 +424,7 @@ export const recentReviews = [
     manuscriptId: 'animals-2610',
     title: 'Acoustic Monitoring of Pollinator Activity in Urban Gardens',
     journal: 'Animals',
-    logo: '/assets/journals/animals.png',
+    logo: './assets/journals/animals.png',
     status: 'Published',
     statusState: 'success',
   },
@@ -433,7 +433,7 @@ export const recentReviews = [
     manuscriptId: 'sensors-2548',
     title: 'Graph Learning for Anomaly Detection in Industrial IoT',
     journal: 'Sensors',
-    logo: '/assets/journals/sensors.png',
+    logo: './assets/journals/sensors.png',
     status: 'Published',
     statusState: 'success',
   },
@@ -442,7 +442,7 @@ export const recentReviews = [
     manuscriptId: 'electronics-3287',
     title: 'Thermal Comfort Modelling in Retrofitted Heritage Buildings',
     journal: 'Electronics',
-    logo: '/assets/journals/electronics.png',
+    logo: './assets/journals/electronics.png',
     status: 'Under review',
     statusState: 'info',
   },
@@ -496,7 +496,7 @@ export const JOURNAL_MANAGEMENT = [
     label: 'AI',
     id: 'ai',
     // 官方刊标裁成方形取左侧图标，和 Recent submissions 的刊标用法一致
-    logo: '/assets/journals/ai.png',
+    logo: './assets/journals/ai.png',
     items: [
       { label: 'New Submissions', value: 24 },
       { label: 'Under Processing', value: 68 },
@@ -509,7 +509,7 @@ export const JOURNAL_MANAGEMENT = [
   {
     label: 'Electronics',
     id: 'electronics',
-    logo: '/assets/journals/electronics.png',
+    logo: './assets/journals/electronics.png',
     items: [
       { label: 'New Submissions', value: 57 },
       { label: 'Under Processing', value: 132 },
@@ -523,14 +523,12 @@ export const JOURNAL_MANAGEMENT = [
 
 // 特刊和 Topical Collection 在系统里是同一张表：special_issues.collection 布尔字段区分，
 // getCollectionName() 分别返回 Topical Collection / Special Issue。
-// 四个状态与 /academic-editor/special_issues/{status} 的 tab 一致。
-// 列表卡片只展示 Online，或 Closed 且 published >= 5 的条目；Pending / Withdrawn 和未达标的 Closed 只进计数。
+// 状态只保留 Online / Closed；未达标的 Closed 只进计数。
+// 列表卡片只展示 Online，或 Closed 且 published >= 5 的条目。
 // 列表最多 3 条，按截止日期升序；没有截止日期就不显示截止标签，不显示占位文案。
 export const SPECIAL_ISSUE_OVERVIEW = [
-  { id: 'pending', label: 'Pending', value: 1 },
   { id: 'online', label: 'Online', value: 2 },
   { id: 'closed', label: 'Closed', value: 2 },
-  { id: 'withdrawn', label: 'Withdrawn', value: 0 },
 ]
 
 export const SPECIAL_ISSUE_ITEMS = [
@@ -539,11 +537,12 @@ export const SPECIAL_ISSUE_ITEMS = [
     title: 'Explainable AI for Clinical Decision Support',
     typeLabel: 'Topical Collection',
     journals: ['AI'],
-    logo: '/assets/journals/ai.png',
+    logo: './assets/journals/ai.png',
     // Collection 在设计上没有投稿截止日期，卡片不显示截止标签
     deadline: null,
     submissions: 14,
     published: 6,
+    planned: 12,
     status: 'Online',
     statusState: 'success',
   },
@@ -552,10 +551,11 @@ export const SPECIAL_ISSUE_ITEMS = [
     title: 'Edge Intelligence for Low-Power Sensing',
     typeLabel: 'Special Issue',
     journals: ['Electronics'],
-    logo: '/assets/journals/electronics.png',
+    logo: './assets/journals/electronics.png',
     deadline: '2027-03-31T09:00:00',
     submissions: 9,
     published: 3,
+    planned: 10,
     status: 'Online',
     statusState: 'success',
   },
@@ -564,10 +564,11 @@ export const SPECIAL_ISSUE_ITEMS = [
     title: 'Federated Learning for Secure IoT Systems',
     typeLabel: 'Special Issue',
     journals: ['Electronics'],
-    logo: '/assets/journals/electronics.png',
+    logo: './assets/journals/electronics.png',
     deadline: '2026-09-30T09:00:00',
     submissions: 52,
     published: 14,
+    planned: 20,
     status: 'Closed',
     statusState: 'neutral',
   },
@@ -577,10 +578,11 @@ export const SPECIAL_ISSUE_ITEMS = [
     title: 'Smart Grid Analytics with Deep Learning',
     typeLabel: 'Special Issue',
     journals: ['AI'],
-    logo: '/assets/journals/ai.png',
+    logo: './assets/journals/ai.png',
     deadline: '2026-10-15T09:00:00',
     submissions: 18,
     published: 3,
+    planned: 10,
     status: 'Closed',
     statusState: 'neutral',
   },
@@ -599,17 +601,18 @@ export const TOPIC_ITEMS = [
     id: 'topic-4520',
     title: 'Wearable Sensing for Digital Health',
     journals: [
-      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
-      { name: 'AI', logo: '/assets/journals/ai.png' },
-      { name: 'Sensors', logo: '/assets/journals/sensors.png' },
-      { name: 'Computers', logo: '/assets/journals/computers.png' },
-      { name: 'Future Internet', logo: '/assets/journals/futureinternet.png' },
-      { name: 'Mathematics', logo: '/assets/journals/mathematics.png' },
+      { name: 'Electronics', logo: './assets/journals/electronics.png' },
+      { name: 'AI', logo: './assets/journals/ai.png' },
+      { name: 'Sensors', logo: './assets/journals/sensors.png' },
+      { name: 'Computers', logo: './assets/journals/computers.png' },
+      { name: 'Future Internet', logo: './assets/journals/futureinternet.png' },
+      { name: 'Mathematics', logo: './assets/journals/mathematics.png' },
     ],
     deadline: '2027-02-28T09:00:00',
     deadlineNote: null,
     submissions: 11,
     published: 4,
+    planned: 10,
     status: 'Online',
     statusState: 'success',
   },
@@ -617,16 +620,17 @@ export const TOPIC_ITEMS = [
     id: 'topic-4483',
     title: 'Sustainable AI for Smart Cities',
     journals: [
-      { name: 'AI', logo: '/assets/journals/ai.png' },
-      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
-      { name: 'Smart Cities', logo: '/assets/journals/smartcities.png' },
-      { name: 'Future Internet', logo: '/assets/journals/futureinternet.png' },
+      { name: 'AI', logo: './assets/journals/ai.png' },
+      { name: 'Electronics', logo: './assets/journals/electronics.png' },
+      { name: 'Smart Cities', logo: './assets/journals/smartcities.png' },
+      { name: 'Future Internet', logo: './assets/journals/futureinternet.png' },
     ],
     deadline: '2027-06-30T09:00:00',
     // 真实系统用 original_submission_deadline 非空表示截止日期已批准延期
     deadlineNote: 'Extended',
     submissions: 22,
     published: 8,
+    planned: 16,
     status: 'Online',
     statusState: 'success',
   },
@@ -635,12 +639,13 @@ export const TOPIC_ITEMS = [
     id: 'topic-4310',
     title: 'Digital Twins for Urban Mobility',
     journals: [
-      { name: 'Electronics', logo: '/assets/journals/electronics.png' },
+      { name: 'Electronics', logo: './assets/journals/electronics.png' },
     ],
     deadline: '2026-08-31T09:00:00',
     deadlineNote: null,
     submissions: 34,
     published: 12,
+    planned: 20,
     status: 'Closed',
     statusState: 'neutral',
   }
@@ -788,7 +793,7 @@ export const MANAGEMENT_PANELS = [
   {
     id: 'special-issues',
     roles: ['guest_editor'],
-    title: 'Special issues & Collections',
+    title: 'Special Issues',
     actionLabel: 'Manage special issues',
     // 计数和列表分别由 SPECIAL_ISSUE_OVERVIEW / SPECIAL_ISSUE_ITEMS 提供
     items: [],

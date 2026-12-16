@@ -81,6 +81,13 @@ function hasMetrics(item) {
                 <span class="topic-metrics__label">Published</span>
                 <span class="topic-metrics__value topic-metrics__value--published">{{ item.published }}</span>
               </span>
+              <template v-if="item.planned != null">
+                <span class="vsep" aria-hidden="true"></span>
+                <span class="topic-metrics__item">
+                  <span class="topic-metrics__label">Planned papers</span>
+                  <span class="topic-metrics__value">{{ item.planned }}</span>
+                </span>
+              </template>
             </div>
           </div>
 

@@ -33,7 +33,7 @@ function actionLabel(item) {
     aria-labelledby="resources-heading"
     class="rounded border border-color-default bg-default p-4 lg:p-5"
   >
-    <MHeading id="resources-heading" variant="h2" style-variant="h5">Resources</MHeading>
+    <MHeading id="resources-heading" variant="h2" style-variant="h5">Resources(Not real)</MHeading>
 
     <div class="resource-groups-wrap mt-4">
       <div class="resource-groups">

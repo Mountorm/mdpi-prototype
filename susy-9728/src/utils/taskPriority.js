@@ -1,7 +1,6 @@
 // 紧急度判定、排序、筛选和相对时间文案。纯函数，便于单独调整规则。
 
 const HOUR = 60 * 60 * 1000
-const DAY = 24 * HOUR
 const SHOW_WITHIN_HOURS = 48
 
 export const PRIORITY = {
@@ -45,47 +44,9 @@ export function sortTasks(list, now) {
   })
 }
 
-// 只搜用户看得到的字段：编号（稿件 hash，SI/Topic 为空）和标题
-function normalizedId(value) {
-  return value.toLowerCase()
-}
-
-function matchesQuery(task, query) {
-  const keyword = query.trim().toLowerCase()
-  if (!keyword) return true
-
-  const compactKeyword = keyword.replace(/-/g, '')
-  const fields = [task.code, task.title].filter(Boolean)
-
-  return fields.some((field) => {
-    const value = normalizedId(field)
-    if (value.includes(keyword)) return true
-    // 输入 2412 也能命中 animals-2412
-    return value.replace(/-/g, '').includes(compactKeyword)
-  })
-}
-
-function matchesTime(task, timeFilter, now) {
-  if (timeFilter === 'all') return true
-  if (!task.dueAt) return false
-
-  const due = new Date(task.dueAt).getTime()
-  const current = now.getTime()
-
-  if (timeFilter === 'overdue') return due <= current
-  if (timeFilter === 'next_7_days') {
-    return due > current && due <= current + 7 * DAY
-  }
-  return true
-}
-
-export function filterTasks(list, { role, type, time, query }, now) {
-  return list.filter((task) => {
-    if (role !== 'all' && task.role !== role) return false
-    if (type !== 'all' && task.type !== type) return false
-    if (!matchesTime(task, time, now)) return false
-    return matchesQuery(task, query)
-  })
+export function filterTasks(list, { role }) {
+  if (!role || role === 'all') return list
+  return list.filter((task) => task.role === role)
 }
 
 // 最近动作 / 更新时间的短日期，例如 18 Nov

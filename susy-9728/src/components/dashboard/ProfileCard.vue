@@ -41,13 +41,13 @@ const affiliation = computed(() =>
           :title="`ORCID iD ${user.orcid}, opens orcid.org in a new tab`"
           class="profile-link inline-flex items-center gap-1.5 text-color-link-bold hover:underline"
         >
-          <img class="orcid-icon" src="/build/img/icon/orcid_medium.png" alt="" aria-hidden="true" />
+          <img class="orcid-icon" :src="'./build/img/icon/orcid_medium.png'" alt="" aria-hidden="true" />
           <span class="mono tabular-nums">{{ user.orcid }}</span>
           <span class="visually-hidden">(opens orcid.org in a new tab)</span>
         </a>
         <!-- 未绑定：用系统自带的灰色 ORCID 图标，不加文字，鼠标悬停说明状态 -->
         <span v-else class="inline-flex items-center gap-1.5" title="ORCID iD not linked">
-          <img class="orcid-icon" src="/build/img/icon/orcid_grey.svg" alt="" aria-hidden="true" />
+          <img class="orcid-icon" :src="'./build/img/icon/orcid_grey.svg'" alt="" aria-hidden="true" />
           <span class="visually-hidden">ORCID iD not linked</span>
         </span>
       </div>

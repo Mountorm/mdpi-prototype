@@ -97,7 +97,7 @@ const accountMenu = [
       <ul class="!tw-flex">
         <li class="susy-logo">
           <router-link to="/" title="MDPI SuSy - Home Page">
-            <img src="/build/img/SUSY_logo.svg" class="top-menu-susy-logo" alt="MDPI SuSy - Home Page" />
+            <img :src="'./build/img/SUSY_logo.svg'" class="top-menu-susy-logo" alt="MDPI SuSy - Home Page" />
           </router-link>
         </li>
 

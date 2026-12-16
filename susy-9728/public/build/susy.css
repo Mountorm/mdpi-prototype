@@ -13,7 +13,7 @@
  */
 @layer properties, base, susy, theme, components, utilities;
 
-@import url('/build/foundation.css') layer(susy);
-@import url('/build/vendor.css') layer(susy);
-@import url('/build/199.css') layer(susy);
-@import url('/build/main.css') layer(susy);
+@import url('./foundation.css') layer(susy);
+@import url('./vendor.css') layer(susy);
+@import url('./199.css') layer(susy);
+@import url('./main.css') layer(susy);

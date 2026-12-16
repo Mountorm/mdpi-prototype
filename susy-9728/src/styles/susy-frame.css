@@ -39,7 +39,8 @@ body > .v-3 {
    保留静态状态下的这段间距，滚动吸附时不会突然贴到顶栏上 */
 #susy-prototype-app #left-menu-main-container {
   top: var(--susy-sidebar-top, calc(4rem + 10px));
-  max-height: calc(100vh - var(--susy-sidebar-top, calc(4rem + 10px)));
+  /* footer 进入视口时让出它的高度，避免侧栏被容器底边顶上、顶部菜单项被裁掉 */
+  max-height: calc(100vh - var(--susy-sidebar-top, calc(4rem + 10px)) - var(--susy-footer-overlap, 0px));
   transition: width 0.2s ease;
 }
 
@@ -225,10 +226,16 @@ body.susy-sidebar-resizing {
   }
 }
 
+/* 固定顶栏 z-index 是 1030，设计系统弹窗默认 z-40 会被顶栏盖住，
+   导致蒙版铺不满顶部；统一抬高弹窗层，保证蒙版全屏置灰 */
+.m-modal {
+  z-index: 1050;
+}
+
 /* MToast 通过 Teleport 挂到 body 下，自带 z-50 会被固定顶栏（z-index 1030）盖住；
-   抬高到顶栏之上，并把顶部位置让出顶栏实际高度，避免压在 logo 和导航上 */
+   抬高到弹窗与顶栏之上，并把顶部位置让出顶栏实际高度，避免压在 logo 和导航上 */
 .m-toast__container {
-  z-index: 1040;
+  z-index: 1060;
 }
 
 .m-toast__container.top-4 {

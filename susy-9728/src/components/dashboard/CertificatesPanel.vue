@@ -69,7 +69,7 @@ function iconFor(item) {
             <!-- 纸面淡水印 -->
             <img
               class="certificate-plaque__watermark"
-              src="/assets/mdpi-logo-blue.svg"
+              :src="'./assets/mdpi-logo-blue.svg'"
               alt=""
               aria-hidden="true"
             />

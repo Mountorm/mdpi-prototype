@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
     <div class="offset-sheet">
       <img
         class="offset-logo"
-        src="/assets/mdpi-logo-blue.svg"
+        :src="'./assets/mdpi-logo-blue.svg'"
         alt=""
         aria-hidden="true"
         draggable="false"

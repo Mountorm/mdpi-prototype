@@ -56,7 +56,7 @@ function metaLabel(item) {
 
     <MetricCards :items="overview" @select="emit('select', $event)" />
 
-    <!-- 只列进行中的条目，计数里已经包含已关闭和已撤回 -->
+    <!-- 只列进行中的条目，计数里已经包含已关闭 -->
     <ul
       v-if="visibleItems.length"
       class="collection-list -mx-2 mt-3 flex flex-col"
@@ -105,6 +105,13 @@ function metaLabel(item) {
                       <span class="metric-inline__label">Published</span>
                       <span class="metric-inline__value metric-inline__value--published">{{ item.published }}</span>
                     </span>
+                    <template v-if="item.planned != null">
+                      <span class="vsep" aria-hidden="true"></span>
+                      <span class="metric-inline__item">
+                        <span class="metric-inline__label">Planned papers</span>
+                        <span class="metric-inline__value">{{ item.planned }}</span>
+                      </span>
+                    </template>
                   </span>
                 </template>
               </div>

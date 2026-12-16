@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { MButton, MToast } from '@mdpi-ui/design-system'
+import { computed, nextTick, ref, watch } from 'vue'
+import { MButton, MIconButton, MToast } from '@mdpi-ui/design-system'
 import ActivitySummary from '@/components/dashboard/ActivitySummary.vue'
+import AnchorNav from '@/components/dashboard/AnchorNav.vue'
 import CertificatesPanel from '@/components/dashboard/CertificatesPanel.vue'
 import CollectionPanel from '@/components/dashboard/CollectionPanel.vue'
 import TopicPanel from '@/components/dashboard/TopicPanel.vue'
@@ -33,20 +34,12 @@ import {
 import { filterTasks, sortTasks } from '@/utils/taskPriority'
 
 const roleFilter = ref('all')
-const typeFilter = ref('all')
-const timeFilter = ref('all')
-const query = ref('')
 
 const toastOpen = ref(false)
 
 const sortedTasks = computed(() => sortTasks(tasks, mockNow))
 const filteredTasks = computed(() =>
-  filterTasks(sortedTasks.value, {
-    role: roleFilter.value,
-    type: typeFilter.value,
-    time: timeFilter.value,
-    query: query.value,
-  }, mockNow),
+  filterTasks(sortedTasks.value, { role: roleFilter.value }),
 )
 
 // 演示用户有 Author 角色；没有 Author 角色时应隐藏进行中
@@ -90,7 +83,7 @@ const journalPanel = computed(() => {
 const hasReviewerRole = computed(() => CURRENT_USER_ROLES.includes('reviewer'))
 
 // 特刊卡片只展示 Online，或 Closed 且已发表不少于 5 篇的条目；
-// Pending、Withdrawn 和未达标的 Closed 只出现在顶部计数里
+// 未达标的 Closed 只出现在顶部计数里
 const specialIssueItems = computed(() =>
   SPECIAL_ISSUE_ITEMS.filter(
     (item) =>
@@ -100,16 +93,17 @@ const specialIssueItems = computed(() =>
 )
 
 // 可自定义的只有右栏模块；待办队列是分诊入口，固定不动，也不允许隐藏
-const MODULE_STORAGE_KEY = 'susy-dashboard-modules'
+const MODULE_STORAGE_KEY = 'susy-dashboard-modules-v2'
 
 const dashboardModules = computed(() => {
-  const modules = [{ id: 'activity', title: 'Activity' }]
+  const modules = []
   if (hasAuthorRole.value) modules.push({ id: 'in-progress', title: 'My submissions' })
-  if (hasReviewerRole.value) modules.push({ id: 'peer-review', title: 'Review' })
   for (const panel of managementPanels.value) modules.push({ id: panel.id, title: panel.title })
-  // Resources 和 Certificates 只展示入口，按当前账号可用内容决定是否出现
-  if (resourceGroups.value.length) modules.push({ id: 'resources', title: 'Resources' })
+  if (hasReviewerRole.value) modules.push({ id: 'peer-review', title: 'Review' })
+  modules.push({ id: 'activity', title: 'Activity' })
+  // Certificates 和 Resources 只展示入口，按当前账号可用内容决定是否出现
   if (certificateEntries.value.length) modules.push({ id: 'certificates', title: 'Certificates' })
+  if (resourceGroups.value.length) modules.push({ id: 'resources', title: 'Resources' })
   return modules
 })
 
@@ -156,6 +150,59 @@ const visibleModules = computed(() =>
     .filter(Boolean),
 )
 
+// 左右锚点导航列出全部可见区域；顶部 tab 只放模块，Profile 和队列始终显示在上面
+const anchorItems = computed(() => [
+  { id: 'profile', title: 'Profile' },
+  { id: 'tasks', title: 'Needs attention' },
+  ...visibleModules.value.map((module) => ({ id: module.id, title: module.title })),
+])
+
+const tabItems = computed(() =>
+  visibleModules.value.map((module) => ({ id: module.id, title: module.title })),
+)
+
+// 原型里可切换两种导航形态，默认使用右侧锚点导航
+const ANCHOR_STORAGE_KEY = 'susy-dashboard-anchor-style-v2'
+function readAnchorStyle() {
+  try {
+    const saved = localStorage.getItem(ANCHOR_STORAGE_KEY)
+    if (saved === 'top' || saved === 'right') return saved
+  } catch {
+    // 隐私模式下读取失败，使用默认值
+  }
+  return 'right'
+}
+const anchorStyle = ref(readAnchorStyle())
+const activeTab = ref(tabItems.value[0]?.id ?? 'activity')
+
+watch(anchorStyle, (value) => {
+  try {
+    localStorage.setItem(ANCHOR_STORAGE_KEY, value)
+  } catch {
+    // 隐私模式下 localStorage 不可写，原型按当前会话生效即可
+  }
+})
+
+// 模块被隐藏或自定义顺序变化后，当前 tab 失效就回到第一个
+watch(
+  () => tabItems.value.map((item) => item.id).join(','),
+  () => {
+    if (!tabItems.value.some((item) => item.id === activeTab.value)) {
+      activeTab.value = tabItems.value[0]?.id ?? ''
+    }
+  },
+)
+
+function selectTab(id) {
+  activeTab.value = id
+  nextTick(() => {
+    const el = document.getElementById(`section-${id}`)
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  })
+}
+
 watch(
   moduleLayout,
   (layout) => {
@@ -173,12 +220,20 @@ function toggleModule(id, visible) {
   if (module) module.visible = visible
 }
 
-function moveModule(id, direction) {
-  const index = moduleLayout.value.findIndex((item) => item.id === id)
-  const target = index + direction
-  if (index < 0 || target < 0 || target >= moduleLayout.value.length) return
-  const [module] = moduleLayout.value.splice(index, 1)
-  moduleLayout.value.splice(target, 0, module)
+function reorderModules(ids) {
+  const byId = new Map(moduleLayout.value.map((module) => [module.id, module]))
+  const next = []
+  for (const id of ids) {
+    const module = byId.get(id)
+    if (!module) continue
+    next.push(module)
+    byId.delete(id)
+  }
+  // 防御异常顺序：未被列出的模块按原顺序补回
+  for (const module of moduleLayout.value) {
+    if (byId.has(module.id)) next.push(module)
+  }
+  moduleLayout.value = next
 }
 
 function resetModuleLayout() {
@@ -197,32 +252,57 @@ function showPrototypeToast() {
 <template>
   <!-- 主体白底，四周保留外框的灰色边距；左右再按容器宽度留出白边 -->
   <div class="dashboard-shell flex flex-col gap-6 rounded bg-default py-5 lg:py-6">
-    <!-- 身份与角色放在最上方，替代原来的问候语：姓名本身就是页面标题 -->
-    <ProfileCard :user="CURRENT_USER">
-      <template #actions>
-        <MButton variant="secondary" size="sm" left-icon="edit" @click="showPrototypeToast">
-          Edit profile
-        </MButton>
-        <MButton variant="secondary" size="sm" left-icon="tune" @click="customizeOpen = true">
-          Customize
-        </MButton>
-      </template>
-    </ProfileCard>
+    <AnchorNav
+      v-if="anchorStyle !== 'top'"
+      :items="anchorItems"
+      :variant="anchorStyle"
+    />
 
-    <!-- 队列占满整行，右侧统计改为下方整宽横列，避免窄栏挤压队列 -->
-    <TaskQueue
-      v-model:role-filter="roleFilter"
-      v-model:type-filter="typeFilter"
-      v-model:time-filter="timeFilter"
-      v-model:query="query"
-      :tasks="sortedTasks"
-      :filtered="filteredTasks"
-      :now="mockNow"
-      @open="showPrototypeToast"
+    <!-- 身份与角色放在最上方，替代原来的问候语：姓名本身就是页面标题 -->
+    <div id="section-profile" class="anchor-section">
+      <ProfileCard :user="CURRENT_USER">
+        <template #actions>
+          <MButton variant="tertiary" size="sm" class="profile-edit-action" @click="showPrototypeToast">
+            Edit profile
+          </MButton>
+          <MIconButton
+            icon="tune"
+            size="sm"
+            a11y-text="Customize dashboard"
+            title="Customize dashboard"
+            @click="customizeOpen = true"
+          />
+        </template>
+      </ProfileCard>
+    </div>
+
+    <div id="section-tasks" class="anchor-section">
+      <!-- 队列占满整行，右侧统计改为下方整宽横列，避免窄栏挤压队列 -->
+      <TaskQueue
+        v-model:role-filter="roleFilter"
+        :tasks="sortedTasks"
+        :filtered="filteredTasks"
+        :now="mockNow"
+        @open="showPrototypeToast"
+      />
+    </div>
+
+    <AnchorNav
+      v-if="anchorStyle === 'top' && tabItems.length"
+      :items="tabItems"
+      :active-id="activeTab"
+      variant="top"
+      @select="selectTab"
     />
 
     <aside aria-label="Your activity, manuscripts and management" class="flex flex-col gap-6">
-      <template v-for="module in visibleModules" :key="module.id">
+      <div
+        v-for="module in visibleModules"
+        v-show="anchorStyle !== 'top' || activeTab === module.id"
+        :key="module.id"
+        :id="`section-${module.id}`"
+        class="anchor-section"
+      >
         <ActivitySummary v-if="module.id === 'activity'" @select="showPrototypeToast" />
         <StatusOverviewSection
           v-else-if="module.id === 'in-progress'"
@@ -309,7 +389,7 @@ function showPrototypeToast() {
           :panel="managementPanel(module.id)"
           @open="showPrototypeToast"
         />
-      </template>
+      </div>
 
       <div
         v-if="visibleModules.length === 0"
@@ -322,13 +402,14 @@ function showPrototypeToast() {
       </div>
     </aside>
 
-    <LegacyInternalEditorSection />
+    <LegacyInternalEditorSection v-if="anchorStyle !== 'top'" />
 
     <DashboardCustomizeModal
       v-model="customizeOpen"
       :modules="customizeModules"
+      v-model:anchor-style="anchorStyle"
       @toggle="toggleModule"
-      @move="moveModule"
+      @reorder="reorderModules"
       @reset="resetModuleLayout"
     />
 
@@ -340,10 +421,27 @@ function showPrototypeToast() {
 
 <style scoped>
 /* 内容不贴白底边缘：左右留白按容器宽度自适应，窄屏保底 20px。
-   宽屏时用 (容器宽度 - 1250px) / 2 作为留白，把实际内容压到最多 1250px 并居中；
+   实际内容最大宽 1160px，并整体左移 48px（右侧白边更宽，给右侧锚点导航留位置）；
    用内边距而不是外边距，留出来的是白底，不会露出外框灰底 */
 .dashboard-shell {
-  padding-inline: max(clamp(20px, 5%, 96px), calc((100% - 1250px) / 2));
+  --content-max: 1160px;
+  --content-shift: 48px;
+  --shell-pad-base: max(clamp(20px, 5%, 96px), calc((100% - var(--content-max)) / 2));
+  --shell-pad-left: max(20px, calc(var(--shell-pad-base) - var(--content-shift)));
+  --shell-pad-right: max(20px, calc(var(--shell-pad-base) + var(--content-shift)));
+  position: relative;
+  padding-left: var(--shell-pad-left);
+  padding-right: var(--shell-pad-right);
+}
+
+/* 锚点跳转时给吸顶顶栏和锚点导航留出位置 */
+.anchor-section {
+  scroll-margin-top: calc(var(--susy-sidebar-top, 64px) + 52px);
+}
+
+/* 与队列里的行内动作一致，把 tertiary 的悬停下划线压到 1px */
+.profile-edit-action::after {
+  height: 1px;
 }
 
 /* 期刊切换用纯文字 tab：只用颜色和下划线表达状态，不加底色，也不和下方分隔线粘连 */
